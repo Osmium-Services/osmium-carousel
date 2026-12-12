@@ -502,7 +502,7 @@ class CarouselController extends AdminController
             'id' => (int) $row['id'],
             'deleted_at' => $row['deleted_at'] ?? null,
             'title' => $row['title'],
-            'updatedDate' => \date('j M Y, g:ia', \strtotime($changed)),
+            'updatedDate' => \date('j M Y, g:ia', (\strtotime($changed) ?: 0)),
             'changed_by' => $row['changed_by'] ?? null,
             'changed_by_avatar' => $row['changed_by_avatar'] ?? null,
         ];
@@ -517,7 +517,7 @@ class CarouselController extends AdminController
         return [
             'id' => (int) $row['id'],
             'title' => $row['title'],
-            'deletedDate' => \date('d M Y', \strtotime((string) $row['deleted_at'])),
+            'deletedDate' => \date('d M Y', (\strtotime((string) $row['deleted_at']) ?: 0)),
             'changed_by' => $row['changed_by'] ?? null,
             'changed_by_avatar' => $row['changed_by_avatar'] ?? null,
         ];

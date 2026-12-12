@@ -132,8 +132,12 @@ class CarouselTest extends DatabaseTestCase
         $this->assertSame('spring-sale/old-pic', $moved);
         $this->assertFileDoesNotExist($dir . 'old-pic.jpg');
         $this->assertFileExists($dir . 'spring-sale/old-pic-mobile.jpg');
-        $this->assertSame(136, \getimagesize($dir . 'spring-sale/old-pic-list.jpg')[0]);
-        $this->assertSame(240, \getimagesize($dir . 'spring-sale/old-pic-grid.jpg')[0]);
+        $listSize = \getimagesize($dir . 'spring-sale/old-pic-list.jpg');
+        $gridSize = \getimagesize($dir . 'spring-sale/old-pic-grid.jpg');
+        $this->assertIsArray($listSize);
+        $this->assertIsArray($gridSize);
+        $this->assertSame(136, $listSize[0]);
+        $this->assertSame(240, $gridSize[0]);
 
         SlideImage::remove(name: $moved, root: $root);
         $this->assertDirectoryDoesNotExist($dir . 'spring-sale');
@@ -312,7 +316,7 @@ class CarouselTest extends DatabaseTestCase
     /** @param array<string, mixed> $overrides */
     private function makeSlide(Slide $slide, string $title, int $order, array $overrides = []): int
     {
-        $id = $slide->create($overrides + self::NO_SCHEDULE + [
+        $id = $slide->create($overrides + self::NO_SCHEDULE + [ // @phpstan-ignore argument.type (the overrides replace any key of a full slide)
             'title' => $title,
             'groupName' => null,
             'summary' => null,
