@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\OsmiumCarousel\Controllers;
 
+use Osmium\Core\Config;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Services\OsmiumCarousel\Models\Slide;
@@ -29,7 +31,7 @@ class CarouselController extends AdminController
 
     public function index(): void
     {
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
         $today = \date('Y-m-d');
 
         $this->data['admin']['isAdmin'] = $this->isAdmin();
@@ -47,18 +49,22 @@ class CarouselController extends AdminController
     public function add(): void
     {
         $this->osmium->clearStashedQuerystring();
-        $this->prepareFormData(model: new Slide($this->osmium->dataSource), slide: null);
+        $this->prepareFormData(model: new Slide($this->database()), slide: null);
         $this->setView('carousel/add.phtml');
     }
 
     public function edit(): void
     {
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
 
         $id = (int) $this->osmium->getStashedParam(key: 'id', default: 0); // Core moves query params out of $_GET
         $this->osmium->clearStashedQuerystring();
         $row = $id ? $model->getById($id) : null;
-        if (!$row) $this->redirect('carousel/');
+        if (!$row) {
+            $this->redirect('carousel/');
+
+            return;
+        }
 
         $this->openRecord(recordType: self::RECORD_TYPE, recordId: $id);
         $this->prepareFormData(model: $model, slide: $this->formatSlide(row: $row, today: \date('Y-m-d')));
@@ -142,7 +148,7 @@ class CarouselController extends AdminController
         $noPicture = $upload === null;
         if ($noPicture) throw new \InvalidArgumentException('A slide needs a picture');
 
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
         $saved = $this->savePicture(upload: $upload, title: $details['title']);
         $newId = $model->create($details);
         $model->setImage(id: $newId, imageFilename: $saved['name'], width: $saved['width'], height: $saved['height']);
@@ -161,7 +167,7 @@ class CarouselController extends AdminController
     {
         $details = $this->validateDetails($input);
         $upload = $this->validateUpload();
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
 
         $existing = $model->getById($id);
         if (!$existing) throw new \InvalidArgumentException('Slide not found');
@@ -226,7 +232,7 @@ class CarouselController extends AdminController
     /** @return array<string, mixed> */
     private function setEnabled(int $id, bool $enabled): array
     {
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
         $slide = $model->getById($id);
         if (!$slide) throw new \InvalidArgumentException('Slide not found');
 
@@ -239,7 +245,7 @@ class CarouselController extends AdminController
     /** @return array<string, mixed> */
     private function deleteSlide(int $id): array
     {
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
         $slide = $model->getById($id);
         if (!$slide) throw new \InvalidArgumentException('Slide not found');
 
@@ -252,7 +258,7 @@ class CarouselController extends AdminController
     /** @return array<string, mixed> */
     private function restoreSlide(int $id): array
     {
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
         $slide = $model->getAnyById($id);
         if (!$slide) throw new \InvalidArgumentException('Slide not found');
 
@@ -268,7 +274,7 @@ class CarouselController extends AdminController
         $notAdmin = !$this->isAdmin();
         if ($notAdmin) throw new \Exception('Unauthorized');
 
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
         $slide = $model->getAnyById($id);
         if (!$slide) throw new \InvalidArgumentException('Slide not found');
 
@@ -285,7 +291,7 @@ class CarouselController extends AdminController
         $notAdmin = !$this->isAdmin();
         if ($notAdmin) throw new \Exception('Unauthorized');
 
-        $model = new Slide($this->osmium->dataSource);
+        $model = new Slide($this->database());
         foreach ($model->listDeleted() as $slide) {
             $this->removePictureUnlessShared(slide: $slide, model: $model, liveOnly: true);
         }
@@ -368,7 +374,7 @@ class CarouselController extends AdminController
 
         if ($type === 'page') {
             $pageId = (int) ($input['link_page_id'] ?? 0);
-            $pageIds = \array_map('intval', \array_column((new Slide($this->osmium->dataSource))->listPages(), 'id'));
+            $pageIds = \array_map('intval', \array_column((new Slide($this->database()))->listPages(), 'id'));
             $pageMissing = !\in_array($pageId, $pageIds, true);
             if ($pageMissing) throw new \InvalidArgumentException('Choose a page to link to');
 
@@ -540,10 +546,10 @@ class CarouselController extends AdminController
      */
     private function listThumb(?string $name, string $kind): string
     {
-        $unusable = !SlideImage::isValidName($name);
+        $unusable = $name === null || !SlideImage::isValidName($name);
         if ($unusable) return '';
 
-        $images = (string) $this->osmium->config->site->imagesPath;
+        $images = (string) $this->config()->site->imagesPath;
         $base = SlideImage::thumbBase($name, $kind);
         $found = \str_starts_with($base, $images . '/') ? $this->osmium->imagePath(\substr($base, \strlen($images))) : '';
 
@@ -557,5 +563,23 @@ class CarouselController extends AdminController
             recordType: self::RECORD_TYPE,
             recordId: $id,
         );
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) throw new \LogicException('The database is not connected');
+
+        return $database;
+    }
+
+    private function config(): Config
+    {
+        $config = $this->osmium->config;
+        $isMissing = $config === null;
+        if ($isMissing) throw new \LogicException('The site config is not loaded');
+
+        return $config;
     }
 }

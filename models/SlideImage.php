@@ -98,7 +98,7 @@ class SlideImage
     /** Deletes every copy of a picture, then its folder when that leaves it empty */
     public static function remove(?string $name, string $root): void
     {
-        $unusable = !self::isValidName($name);
+        $unusable = $name === null || !self::isValidName($name);
         if ($unusable) return;
 
         $dir = $root . self::DIR . self::folder($name);
@@ -126,7 +126,7 @@ class SlideImage
      */
     public static function move(?string $name, string $title, string $root, bool $aloneInFolder, bool $shared = false): string
     {
-        $unusable = !self::isValidName($name);
+        $unusable = $name === null || !self::isValidName($name);
         if ($unusable) return (string) $name;
 
         $oldFolder = self::folder($name);
@@ -175,7 +175,7 @@ class SlideImage
      */
     public static function ensureThumbs(?string $name, string $root): void
     {
-        $unusable = !self::isValidName($name);
+        $unusable = $name === null || !self::isValidName($name);
         if ($unusable) return;
 
         $dir = $root . self::DIR . self::folder($name);
@@ -195,7 +195,7 @@ class SlideImage
     /** The URL of a picture's mobile JPG, which the admin shows as its thumbnail */
     public static function thumbUrl(?string $name): string
     {
-        $unusable = !self::isValidName($name);
+        $unusable = $name === null || !self::isValidName($name);
 
         return $unusable ? '' : self::DIR . $name . '-mobile.jpg';
     }

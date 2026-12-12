@@ -34,6 +34,7 @@ final class CarouselAdminBarTest extends TestCase
     public function test_the_link_opens_the_carousel_admin_with_the_services_own_icon(): void
     {
         $links = CarouselAdminBar::links(['context' => 'carousel:all']);
+        $this->assertNotNull($links);
 
         $this->assertSame('carousel/', $links[0]['path']);
         $this->assertSame('Edit carousel', $links[0]['label']);
