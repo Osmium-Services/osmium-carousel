@@ -65,7 +65,7 @@ class CarouselController extends AdminController
         $this->setView('carousel/edit.phtml');
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -131,6 +131,10 @@ class CarouselController extends AdminController
         return $wasSaved;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function createSlide(array $input): array
     {
         $details = $this->validateDetails($input);
@@ -149,6 +153,10 @@ class CarouselController extends AdminController
         return ['success' => true, 'id' => $newId];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function updateSlide(int $id, array $input): array
     {
         $details = $this->validateDetails($input);
@@ -177,7 +185,11 @@ class CarouselController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
-    /** A slide keeping its picture has the picture follow the title's folder and gets any missing list and grid copies */
+    /**
+     * A slide keeping its picture has the picture follow the title's folder and gets any missing list and grid copies
+     *
+     * @param array<string, mixed> $slide
+     */
     private function followTitle(array $slide, string $title, Slide $model): void
     {
         $hasFolder = \str_contains((string) $slide['image_filename'], '/');
@@ -197,7 +209,11 @@ class CarouselController extends AdminController
         $model->setImage(id: (int) $slide['id'], imageFilename: $moved, width: (int) $slide['image_width'], height: (int) $slide['image_height']);
     }
 
-    /** Deletes a slide's picture files, unless another slide still uses the same ones (a bin being cleared only counts live slides) */
+    /**
+     * Deletes a slide's picture files, unless another slide still uses the same ones (a bin being cleared only counts live slides)
+     *
+     * @param array<string, mixed> $slide
+     */
     private function removePictureUnlessShared(array $slide, Slide $model, bool $liveOnly = false): void
     {
         $name = (string) ($slide['image_filename'] ?? '');
@@ -207,6 +223,7 @@ class CarouselController extends AdminController
         SlideImage::remove(name: $name, root: $this->root());
     }
 
+    /** @return array<string, mixed> */
     private function setEnabled(int $id, bool $enabled): array
     {
         $model = new Slide($this->osmium->dataSource);
@@ -219,6 +236,7 @@ class CarouselController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /** @return array<string, mixed> */
     private function deleteSlide(int $id): array
     {
         $model = new Slide($this->osmium->dataSource);
@@ -231,6 +249,7 @@ class CarouselController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /** @return array<string, mixed> */
     private function restoreSlide(int $id): array
     {
         $model = new Slide($this->osmium->dataSource);
@@ -243,6 +262,7 @@ class CarouselController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /** @return array<string, mixed> */
     private function permanentlyDelete(int $id): array
     {
         $notAdmin = !$this->isAdmin();
@@ -259,6 +279,7 @@ class CarouselController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /** @return array<string, mixed> */
     private function purgeDeleted(): array
     {
         $notAdmin = !$this->isAdmin();
@@ -275,6 +296,10 @@ class CarouselController extends AdminController
         return ['success' => true, 'count' => $count];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function saveSize(array $input): array
     {
         $width = (int) ($input['width'] ?? 0);
@@ -293,6 +318,7 @@ class CarouselController extends AdminController
 
     /**
      * @return array{title: string, groupName: ?string, summary: ?string, buttonText: ?string, linkType: string, linkPageId: ?int, linkUrl: ?string, enabled: bool, sortOrder: int, scheduleStart: ?string, scheduleEnd: ?string, recurring: bool, exclusive: bool, notes: ?string}
+     * @param array<string, mixed> $input
      */
     private function validateDetails(array $input): array
     {
@@ -332,6 +358,7 @@ class CarouselController extends AdminController
 
     /**
      * @return array{type: string, pageId: ?int, url: ?string}
+     * @param array<string, mixed> $input
      */
     private function validateLink(array $input): array
     {
@@ -361,6 +388,7 @@ class CarouselController extends AdminController
 
     /**
      * @return array{start: ?string, end: ?string}
+     * @param array<string, mixed> $input
      */
     private function validateDates(array $input): array
     {
@@ -428,6 +456,10 @@ class CarouselController extends AdminController
         return (string) $_SERVER['DOCUMENT_ROOT'];
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatSlide(array $row, string $today): array
     {
         $label = $row['enabled']
@@ -458,6 +490,10 @@ class CarouselController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatRecentSlide(array $row): array
     {
         $changed = \max((string) ($row['updated_at'] ?? ''), (string) ($row['deleted_at'] ?? ''), (string) $row['created_at']);
@@ -472,6 +508,10 @@ class CarouselController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatDeletedSlide(array $row): array
     {
         return [

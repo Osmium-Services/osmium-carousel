@@ -19,40 +19,59 @@ class Slide extends Model
         parent::__construct(database: $database, tableName: 'carousel_slides');
     }
 
-    /** Every live (not binned) slide in display order, with the linked page's url */
+    /**
+     * Every live (not binned) slide in display order, with the linked page's url
+     *
+     * @return list<array<string, mixed>>
+     */
     public function listAll(): array
     {
         return $this->rows('slide-list-all.sql');
     }
 
-    /** Enabled slides with a picture, in display order: the public list before the schedule is applied */
+    /**
+     * Enabled slides with a picture, in display order: the public list before the schedule is applied
+     *
+     * @return list<array<string, mixed>>
+     */
     public function listEnabled(): array
     {
         return $this->rows('slide-list-enabled.sql');
     }
 
-    /** Pages a slide can link to: id, url, title */
+    /**
+     * Pages a slide can link to: id, url, title
+     *
+     * @return list<array<string, mixed>>
+     */
     public function listPages(): array
     {
         return $this->rows('slide-list-pages.sql');
     }
 
+    /** @return list<array<string, mixed>> */
     public function listRecent(): array
     {
         return $this->rows('slide-list-recent.sql');
     }
 
+    /** @return list<array<string, mixed>> */
     public function listDeleted(): array
     {
         return $this->rows('slide-list-deleted.sql');
     }
 
+    /** @return array<string, mixed>|null */
     public function getById(int $id): ?array
     {
         return $this->one(file: 'slide-get-by-id.sql', id: $id);
     }
 
-    /** Like getById() but also finds binned slides, for restore and permanent delete */
+    /**
+     * Like getById() but also finds binned slides, for restore and permanent delete
+     *
+     * @return array<string, mixed>|null
+     */
     public function getAnyById(int $id): ?array
     {
         return $this->one(file: 'slide-get-any.sql', id: $id);
@@ -147,6 +166,7 @@ class Slide extends Model
         return $this->database->rowCount();
     }
 
+    /** @return list<array<string, mixed>> */
     private function rows(string $file): array
     {
         $this->database->query($this->loadSqlFile($file));
@@ -154,6 +174,7 @@ class Slide extends Model
         return $this->database->resultset();
     }
 
+    /** @return array<string, mixed>|null */
     private function one(string $file, int $id): ?array
     {
         $this->database->query($this->loadSqlFile($file));
@@ -170,6 +191,7 @@ class Slide extends Model
         $this->database->execute();
     }
 
+    /** @param array{title: string, groupName: ?string, summary: ?string, buttonText: ?string, linkType: string, linkPageId: ?int, linkUrl: ?string, enabled: bool, sortOrder: int, scheduleStart: ?string, scheduleEnd: ?string, recurring: bool, exclusive: bool, notes: ?string} $details */
     private function bindDetails(array $details): void
     {
         $this->database->bind(param: ':title', value: $details['title']);

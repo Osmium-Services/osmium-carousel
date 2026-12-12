@@ -53,6 +53,10 @@ class Carousel
         return \array_map(fn(array $row): array => $this->present(row: $row, root: $root), $shown);
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function present(array $row, string $root): array
     {
         $width = (int) $row['image_width'];
@@ -69,6 +73,7 @@ class Carousel
         ];
     }
 
+    /** @param array<string, mixed> $row */
     private function url(array $row): ?string
     {
         if ($row['link_type'] === 'url') return $row['link_url'] ?: null;

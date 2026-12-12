@@ -309,6 +309,7 @@ class CarouselTest extends DatabaseTestCase
         $this->assertSame(['zzSaleOnly'], $titles($carousel->active('zzOther', '2026-06-15')));
     }
 
+    /** @param array<string, mixed> $overrides */
     private function makeSlide(Slide $slide, string $title, int $order, array $overrides = []): int
     {
         $id = $slide->create($overrides + self::NO_SCHEDULE + [
